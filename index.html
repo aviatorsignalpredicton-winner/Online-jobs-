@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Training Zambia</title>
+  <script src="https://checkout.flutterwave.com/v3.js"></script>
+  <style>
+    body{font-family: Arial; text-align:center; padding:20px;}
+    input, button{padding:10px; margin:5px; font-size:16px;}
+    button{cursor:pointer;}
+  </style>
+</head>
+<body>
+
+<h2>AI Training Zambia</h2>
+<p>Earn money online by training AI. Flexible work, K200–K600/day</p>
+
+<input type="text" id="phone" placeholder="Enter phone (097xxxxxxx)" /><br>
+
+<button onclick="pay(200)">K200 - Beginner</button>
+<button onclick="pay(300)">K300 - Intermediate</button>
+<button onclick="pay(500)">K500 - Advanced</button>
+
+<script>
+function pay(amount){
+  const phone = document.getElementById("phone").value;
+
+  FlutterwaveCheckout({
+    public_key: "YOUR_PUBLIC_KEY",
+    tx_ref: "AI_" + Date.now(),
+    amount: amount,
+    currency: "ZMW",
+    payment_options: "mobilemoneyzambia",
+    customer: {
+      phone_number: phone,
+      name: "Customer"
+    },
+    callback: function (data) {
+      fetch("/verify-payment", {
+        method: "POST",
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({transaction_id: data.transaction_id, phone: phone})
+      })
+      .then(res=>res.json())
+      .then(res=>{
+        if(res.success){
+          window.location.href = `https://wa.me/254741216552?text=Hi,+I+have+paid+K${amount}+for+AI+training`;
+        } else {
+          alert("Payment not verified. Try again.");
+        }
+      });
+    },
+    customizations: {
+      title: "AI Training Zambia",
+      description: "Subscription Payment"
+    }
+  });
+}
+</script>
+
+</body>
+</html>
